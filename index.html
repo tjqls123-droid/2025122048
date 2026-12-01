@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173b32">
+  <meta name="description" content="받는 사람과 예산, 취향에 맞춰 크리스마스 선물을 추천해 주는 DEAR, CHRISTMAS입니다.">
+  <meta name="robots" content="index,follow">
+  <title>Dear, Christmas — 선물 추천</title>
+  <style>
+    :root {
+      --pine:#173b32; --pine2:#245548; --cream:#f7f2e8; --paper:#fffdf8;
+      --red:#b94c45; --gold:#c6a56a; --ink:#24342e; --muted:#77817a;
+      --line:#e8e1d4; --shadow:0 18px 50px rgba(30,48,39,.10);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,"Noto Sans KR",sans-serif}
+    button,select{font:inherit}
+    .page{min-height:100vh;overflow:hidden;position:relative}
+    .topbar{height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,22px);border-bottom:1px solid rgba(23,59,50,.10)}
+    .brand{font-family:Georgia,serif;font-size:20px;letter-spacing:.04em;color:var(--pine);font-weight:bold}
+    .brand span{color:var(--red)}
+    .season{font-size:11px;letter-spacing:.2em;color:var(--muted);font-weight:700}
+    .hero{background:var(--pine);color:#fff;position:relative;padding:64px 22px 82px;text-align:center}
+    .hero:before,.hero:after{content:"✦";position:absolute;color:rgba(226,207,160,.65);font-size:25px}
+    .hero:before{left:13%;top:35%}.hero:after{right:14%;top:23%;font-size:17px}
+    .eyebrow{font-size:11px;letter-spacing:.28em;color:#d8c49b;font-weight:bold}
+    h1{font-family:Georgia,"Noto Serif KR",serif;font-size:clamp(38px,6vw,66px);line-height:1.1;font-weight:500;margin:17px 0 14px;letter-spacing:-.04em}
+    .hero p{margin:0;color:#d5e0d9;font-size:14px;line-height:1.8}
+    .hero-mark{margin:28px auto 0;width:46px;height:46px;border:1px solid rgba(255,255,255,.35);border-radius:50%;display:grid;place-items:center;color:#e6d4aa;font-size:20px}
+    main{width:min(1060px,calc(100% - 36px));margin:-35px auto 80px;position:relative}
+    .panel{background:var(--paper);border:1px solid rgba(198,165,106,.28);border-radius:18px;box-shadow:var(--shadow);padding:clamp(22px,4vw,42px)}
+    .panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px;gap:12px}
+    .panel-head h2{font-family:Georgia,"Noto Serif KR",serif;font-weight:500;font-size:25px;margin:0;color:var(--pine)}
+    .step{font-size:10px;letter-spacing:.18em;color:var(--gold);font-weight:bold}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px 34px}
+    .field.full{grid-column:1/-1}
+    .field-title{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:800;margin-bottom:14px}
+    .num{width:23px;height:23px;display:grid;place-items:center;background:#edf1e9;border-radius:50%;font-size:11px;color:var(--pine)}
+    .choices{display:flex;flex-wrap:wrap;gap:9px}
+    .choice{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 16px;color:#65716a;font-size:13px;cursor:pointer;transition:.2s}
+    .choice:hover{border-color:var(--gold);color:var(--pine)}
+    .choice.active{background:var(--pine);border-color:var(--pine);color:#fff;box-shadow:0 5px 14px rgba(23,59,50,.16)}
+    .hint{font-size:11px;color:#929b94;margin:10px 0 0}
+    .interest-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .interest{border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px 8px;cursor:pointer;text-align:center;color:#647169;transition:.2s}
+    .interest .emoji{display:block;font-size:22px;margin-bottom:7px}
+    .interest span:last-child{font-size:12px}
+    .interest.active{border-color:var(--gold);background:#fbf7ed;color:var(--pine);box-shadow:inset 0 0 0 1px var(--gold)}
+    .interest.active:after{content:"✓";display:block;color:var(--red);font-size:11px;margin-top:5px}
+    .actions{display:flex;justify-content:center;margin-top:36px}
+    .primary{border:0;border-radius:999px;background:var(--red);color:#fff;padding:16px 34px;font-weight:800;letter-spacing:.02em;cursor:pointer;box-shadow:0 8px 18px rgba(185,76,69,.22);transition:.2s}
+    .primary:hover{transform:translateY(-2px);background:#a8403a}
+    .result{margin-top:46px;display:none;animation:rise .5s ease}
+    .result.show{display:block}
+    @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    .result-head{text-align:center;margin-bottom:24px}
+    .result-head .eyebrow{color:var(--red)}
+    .result-head h2{font:500 clamp(28px,4vw,38px) Georgia,"Noto Serif KR",serif;color:var(--pine);margin:10px 0}
+    .result-head p{font-size:13px;color:var(--muted);margin:0}
+    .gift-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .gift-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;position:relative;box-shadow:0 8px 25px rgba(30,48,39,.06)}
+    .gift-art{height:155px;display:grid;place-items:center;position:relative;background:linear-gradient(135deg,#f2eadb,#e9eee5)}
+    .gift-card:nth-child(2) .gift-art{background:linear-gradient(135deg,#f4e5e1,#f4eddf)}
+    .gift-card:nth-child(3) .gift-art{background:linear-gradient(135deg,#e7eee8,#f1e9d9)}
+    .gift-art .big-emoji{font-size:65px;filter:drop-shadow(0 8px 8px rgba(50,50,30,.12))}
+    .rank{position:absolute;left:14px;top:13px;background:rgba(255,255,255,.8);border-radius:20px;padding:5px 9px;font-size:10px;letter-spacing:.12em;color:var(--pine);font-weight:bold}
+    .gift-copy{padding:19px}
+    .tag{font-size:10px;letter-spacing:.13em;color:var(--red);font-weight:bold}
+    .gift-copy h3{font-size:17px;color:var(--pine);margin:8px 0}
+    .gift-copy p{font-size:12px;line-height:1.7;color:#707b73;margin:0;min-height:62px}
+    .why{margin-top:14px;padding-top:12px;border-top:1px solid #eee8dd;font-size:11px;line-height:1.6;color:#8b938d}
+    .why b{color:var(--pine)}
+    .result-bottom{display:flex;justify-content:center;margin-top:26px}
+    .again{background:transparent;border:1px solid var(--pine);color:var(--pine);border-radius:999px;padding:13px 25px;font-size:13px;font-weight:bold;cursor:pointer}
+    .again:hover{background:var(--pine);color:#fff}
+    .foot{text-align:center;color:#8d968e;font-size:11px;padding:0 20px 35px;letter-spacing:.04em}
+    .foot strong{color:var(--red);font-family:Georgia,serif}
+    @media(max-width:700px){
+      .topbar{height:58px}.season{font-size:9px}.hero{padding:52px 18px 72px}
+      .form-grid{grid-template-columns:1fr;gap:26px}.field.full{grid-column:auto}
+      .interest-grid{grid-template-columns:repeat(2,1fr)}
+      .gift-grid{grid-template-columns:1fr;gap:13px}
+      .gift-card{display:grid;grid-template-columns:112px 1fr}
+      .gift-art{height:100%;min-height:175px}.gift-art .big-emoji{font-size:47px}
+      .gift-copy{padding:16px}.gift-copy p{min-height:0}
+      .rank{left:8px;top:8px;font-size:9px}
+      main{width:calc(100% - 24px)}
+    }
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+    /* ===== CHRISTMAS LUXE DESIGN UPDATE ===== */
+    :root{
+      --pine:#102f28;--pine2:#1b493d;--cream:#f2eee5;--paper:#fffdf8;
+      --red:#762b39;--gold:#b99a5c;--ink:#202f29;--muted:#737b73;
+      --line:#e5dccb;--shadow:0 22px 60px rgba(8,29,23,.15);
+    }
+    body{background:#102f28;color:var(--ink)}
+    .page{background:linear-gradient(180deg,#102f28 0%,#183d32 44%,#eee8dc 44%,#eee8dc 100%)}
+    .topbar{position:relative;z-index:2;background:#102f28;border-bottom:1px solid rgba(185,154,92,.24)}
+    .brand{color:#f7f1e5}.brand span{color:#c18b78}
+    .season{color:#c8b78f}
+    .hero{background:radial-gradient(ellipse at 50% 0%,#285344 0%,#173b31 48%,#102f28 100%);padding-top:72px}
+    .hero:before,.hero:after{color:rgba(207,177,113,.8)}
+    .eyebrow{color:#d8c18b}
+    h1{color:#fffaf0;text-shadow:0 3px 24px rgba(0,0,0,.16)}
+    .hero p{color:#e0e6df}
+    .hero-mark{border-color:rgba(207,177,113,.6);color:#d7bd80;box-shadow:0 0 0 7px rgba(207,177,113,.06)}
+    main{z-index:1}
+    .panel{border:1px solid rgba(185,154,92,.55);border-radius:22px;box-shadow:0 24px 70px rgba(5,24,18,.2);background:rgba(255,253,248,.98)}
+    .panel-head h2{color:#173b31;font-weight:600}
+    .step{color:#9c7a3d}
+    .num{background:#173b31;color:#e9d6a8}
+    .field-title{color:#26372f}
+    .choice{border-color:#e4dac8;background:#fffefa;color:#606b63;transition:background .22s,border-color .22s,color .22s,transform .22s,box-shadow .22s}
+    .choice:hover,.interest:hover{border-color:#b99a5c;transform:translateY(-2px)}
+    .choice.active{background:#173b31;border-color:#173b31;color:#fffaf0;box-shadow:0 7px 17px rgba(16,47,40,.2)}
+    .interest{border-color:#e4dac8;background:#fffefa;transition:background .22s,border-color .22s,color .22s,transform .22s,box-shadow .22s}
+    .interest.active{border-color:#b99a5c;background:#f7f0df;color:#173b31;box-shadow:inset 0 0 0 1px #b99a5c,0 5px 13px rgba(128,96,43,.08)}
+    .interest.active:after{color:#762b39}
+    .hint{color:#858b82;line-height:1.6}
+    .primary{background:#762b39;box-shadow:0 9px 22px rgba(118,43,57,.24);transition:transform .22s,background .22s,box-shadow .22s}
+    .primary:hover{background:#642330;box-shadow:0 12px 26px rgba(118,43,57,.3)}
+    .primary:active,.again:active,.choice:active,.interest:active{transform:scale(.97)}
+    .result-head h2{color:#173b31}
+    .result-head .eyebrow{color:#8b3542}
+    .gift-card{border:1px solid rgba(185,154,92,.38);box-shadow:0 12px 30px rgba(17,43,33,.08);transition:transform .25s,box-shadow .25s}
+    .gift-card:hover{transform:translateY(-5px);box-shadow:0 19px 38px rgba(17,43,33,.14)}
+    .gift-art{background:linear-gradient(135deg,#efe5d0,#dce7dc)}
+    .gift-card:nth-child(2) .gift-art{background:linear-gradient(135deg,#ead7d5,#f1e5d2)}
+    .gift-card:nth-child(3) .gift-art{background:linear-gradient(135deg,#dce8df,#e9dfc9)}
+    .rank{color:#173b31;border:1px solid rgba(185,154,92,.45);background:rgba(255,253,248,.92)}
+    .tag{color:#762b39}
+    .gift-copy h3{color:#173b31;line-height:1.45}
+    .gift-copy p{color:#626e65;line-height:1.8}
+    .why{color:#7c857d;line-height:1.75}
+    .why b{color:#762b39}
+    .again{border-color:#173b31;color:#173b31;transition:background .2s,color .2s,transform .2s}
+    .again:hover{background:#173b31;color:#fffaf0}
+    .foot{color:#e1d9c8}
+    .foot strong{color:#d3b477}
+    .progress-wrap{margin:-8px 0 28px}
+    .progress-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;font-size:11px;color:#788078}
+    .progress-meta strong{color:#762b39;font-size:11px;letter-spacing:.04em}
+    .progress-track{height:6px;background:#eee8dc;border-radius:99px;overflow:hidden}
+    .progress-track span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#173b31,#b99a5c);transition:width .35s ease}
+    .snow-layer,.confetti-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+    .snowflake{position:absolute;top:-18px;width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.8);box-shadow:0 0 7px rgba(255,255,255,.45);animation:snowfall linear infinite}
+    @keyframes snowfall{0%{transform:translate3d(0,-20px,0);opacity:0}10%{opacity:.8}90%{opacity:.65}100%{transform:translate3d(var(--drift),110vh,0);opacity:0}}
+    .confetti-piece{position:absolute;top:38%;left:50%;width:8px;height:13px;background:var(--confetti-color);border-radius:2px;animation:confettiBurst 1.5s cubic-bezier(.12,.7,.25,1) forwards}
+    @keyframes confettiBurst{0%{transform:translate(-50%,-50%) rotate(0deg) scale(.7);opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--rotate)) scale(1);opacity:0}}
+    @media(max-width:700px){
+      .page{background:linear-gradient(180deg,#102f28 0%,#183d32 390px,#eee8dc 390px,#eee8dc 100%)}
+      .hero{padding:52px 18px 72px}
+      main{margin-top:-35px}
+      .panel{padding:23px 19px;border-radius:18px}
+      .panel-head{margin-bottom:25px}
+      .panel-head h2{font-size:22px}
+      .field-title{font-size:13px;line-height:1.5}
+      .choice{padding:10px 13px;font-size:12px}
+      .interest{padding:13px 7px}
+      .interest span:last-child{font-size:11px}
+      .primary{width:100%;padding:15px 18px;font-size:13px}
+      .gift-card{grid-template-columns:105px minmax(0,1fr)}
+      .gift-copy h3{font-size:15px}
+      .gift-copy p{font-size:11px;line-height:1.65}
+      .why{font-size:10px}
+      .result-head p{line-height:1.7}
+      .foot{padding-bottom:26px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+      .snowflake,.confetti-piece{display:none!important}
+    }
+
+
+    /* DEAR, CHRISTMAS — classic luxury details */
+    :root{--pine:#102f28;--pine2:#1c493d;--red:#762b39;--gold:#c2a46b;--cream:#f3eee4;--paper:#fffdf8}
+    html{scroll-behavior:smooth}
+    body{background:#102f28}
+    .page{background:linear-gradient(180deg,#102f28 0%,#173b31 430px,#eee8dc 430px,#eee8dc 100%)}
+    .topbar{background:#102f28;border-bottom:1px solid rgba(194,164,107,.28)}
+    .brand{font-size:17px;letter-spacing:.13em;color:#f7f1e5}
+    .brand span{color:#c58b82}
+    .season{color:#c8b78f}
+    .hero{isolation:isolate;background:radial-gradient(ellipse at 50% 10%,#2a5545 0%,#173b31 50%,#102f28 100%);padding:88px 22px 90px}
+    .hero:before,.hero:after{z-index:-1;color:rgba(211,183,125,.85)}
+    .hero h1{font-family:Georgia,"Noto Serif KR",serif;font-weight:500;letter-spacing:-.045em;color:#fffaf0}
+    .hero p{font-size:14px;line-height:2;color:#e0e7df}
+    .hero-mark{border-color:rgba(194,164,107,.65);color:#e0c58d;box-shadow:0 0 0 8px rgba(194,164,107,.06)}
+    .light-garland{position:absolute;top:0;left:0;width:100%;height:58px;display:flex;justify-content:space-evenly;align-items:flex-start;padding:0 7%;pointer-events:none}
+    .light-garland:before{content:"";position:absolute;top:-15px;left:4%;width:92%;height:42px;border-bottom:1px solid rgba(215,197,157,.55);border-radius:0 0 50% 50%}
+    .light-garland i{position:relative;z-index:1;margin-top:27px;width:7px;height:11px;border-radius:45% 45% 50% 50%;background:#e8c77f;box-shadow:0 0 8px 3px rgba(232,199,127,.25);animation:bulbGlow 2.8s ease-in-out infinite alternate}
+    .light-garland i:nth-child(2n){margin-top:34px;background:#c97872;box-shadow:0 0 8px 3px rgba(201,120,114,.22);animation-delay:.8s}
+    .light-garland i:nth-child(3n){margin-top:39px;background:#e7dfbd;animation-delay:1.4s}
+    @keyframes bulbGlow{from{opacity:.55;filter:brightness(.85)}to{opacity:1;filter:brightness(1.35)}}
+    main{margin-top:-38px}
+    .panel{border:1px solid rgba(194,164,107,.55);border-radius:22px;background:#fffdf8;box-shadow:0 24px 70px rgba(4,23,17,.2)}
+    .panel-head h2,.result-head h2{color:#173b31}
+    .step,.progress-meta strong{color:#9c793f}
+    .num{background:#173b31;color:#f1dfb4}
+    .choice,.interest{transition:transform .25s ease,background .25s ease,border-color .25s ease,box-shadow .25s ease}
+    .choice.active{background:#173b31;border-color:#173b31;box-shadow:0 7px 17px rgba(16,47,40,.2)}
+    .interest.active{background:#f7f0df;border-color:#c2a46b;box-shadow:inset 0 0 0 1px #c2a46b,0 5px 13px rgba(128,96,43,.08)}
+    .primary{background:#762b39;box-shadow:0 9px 22px rgba(118,43,57,.24);transition:transform .25s ease,box-shadow .25s ease,background .25s ease}
+    .primary:hover{background:#632330;transform:translateY(-3px);box-shadow:0 13px 26px rgba(118,43,57,.3)}
+    .gift-card{border:1px solid rgba(194,164,107,.42);transition:transform .35s ease,box-shadow .35s ease}
+    .gift-card:hover{transform:translateY(-6px);box-shadow:0 20px 38px rgba(17,43,33,.14)}
+    .gift-art{background:linear-gradient(135deg,#eee4d0,#dce8df)}
+    .gift-card:nth-child(2) .gift-art{background:linear-gradient(135deg,#ead8d6,#f1e6d4)}
+    .gift-card:nth-child(3) .gift-art{background:linear-gradient(135deg,#dce8df,#e9dfc9)}
+    .tag,.why b{color:#762b39}
+    .again{transition:background .25s ease,color .25s ease,transform .25s ease}
+    .again:hover{transform:translateY(-2px)}
+    .foot{color:#e2d9c8}.foot strong{color:#d5b779;letter-spacing:.12em}
+    .gift-reveal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(8,29,23,.94);opacity:0;visibility:hidden;transition:opacity .55s ease,visibility .55s ease}
+    .gift-reveal.active{opacity:1;visibility:visible}
+    .reveal-inner{text-align:center;color:#fffaf0;padding:24px}
+    .reveal-kicker{font-size:10px;letter-spacing:.28em;color:#d6bd85;margin:0 0 30px}
+    .reveal-message{font-family:Georgia,"Noto Serif KR",serif;font-size:19px;letter-spacing:.04em;margin:26px 0 0;opacity:0;transform:translateY(8px);transition:opacity .5s ease .6s,transform .5s ease .6s}
+    .gift-reveal.active .reveal-message{opacity:1;transform:translateY(0)}
+    .gift-box{width:166px;height:145px;position:relative;margin:0 auto;filter:drop-shadow(0 18px 18px rgba(0,0,0,.28))}
+    .gift-body{position:absolute;left:9px;bottom:0;width:148px;height:105px;background:linear-gradient(110deg,#6d2634,#8b3947 48%,#672330);border:1px solid rgba(226,196,128,.8);border-radius:3px 3px 7px 7px;overflow:hidden}
+    .gift-body:before{content:"";position:absolute;left:60px;top:0;width:27px;height:100%;background:linear-gradient(90deg,#c1a064,#e0c78e,#b18e51)}
+    .gift-ribbon{position:absolute;left:0;right:0;top:38px;height:24px;background:linear-gradient(180deg,#c7a96d,#e2ca92,#ae8a4c)}
+    .gift-lid{position:absolute;z-index:2;left:0;top:25px;width:166px;height:34px;border:1px solid #e0c78e;border-radius:4px;background:linear-gradient(180deg,#9b4a55,#762b39);transform-origin:12px 30px}
+    .gift-lid:before{content:"";position:absolute;left:69px;top:0;width:27px;height:100%;background:linear-gradient(90deg,#b18e51,#e0c78e,#b18e51)}
+    .bow{position:absolute;left:65px;top:-20px;width:37px;height:25px;border:7px solid #d7bc80;border-radius:80% 15% 80% 15%;transform:rotate(25deg)}
+    .bow:after{content:"";position:absolute;width:37px;height:25px;border:7px solid #d7bc80;border-radius:15% 80% 15% 80%;left:12px;top:-7px;transform:rotate(-50deg)}
+    .gift-reveal.active .gift-lid{animation:lidOpen .85s cubic-bezier(.2,.8,.2,1) .2s forwards}
+    .gift-reveal.active .gift-box{animation:boxPop .7s ease both}
+    @keyframes lidOpen{0%{transform:rotate(0) translateY(0)}65%{transform:rotate(-32deg) translate(-18px,-30px)}100%{transform:rotate(-25deg) translate(-17px,-24px)}}
+    @keyframes boxPop{0%{transform:scale(.82);opacity:.4}70%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}
+    @media(max-width:700px){
+      .page{background:linear-gradient(180deg,#102f28 0%,#173b31 390px,#eee8dc 390px,#eee8dc 100%)}
+      .hero{padding:76px 18px 76px}
+      .light-garland{padding:0 4%}
+      .light-garland i{width:6px;height:9px}
+      main{margin-top:-34px}
+      .panel{padding:23px 19px}
+      .gift-card{grid-template-columns:105px minmax(0,1fr)}
+      .gift-copy h3{font-size:15px}
+      .reveal-message{font-size:17px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      html{scroll-behavior:auto}
+      .light-garland i{animation:none;opacity:.85}
+      .gift-reveal,.reveal-message,.gift-card,.choice,.interest,.primary,.again{transition:none!important}
+      .gift-reveal.active .gift-lid,.gift-reveal.active .gift-box{animation:none!important}
+    }
+
+
+    /* QA: clear actions, keyboard focus, and safe mobile wrapping */
+    .actions{gap:12px;flex-wrap:wrap;align-items:center}
+    .reset-button{border:1px solid #c2a46b;background:transparent;color:#173b31;border-radius:999px;padding:14px 21px;font-size:12px;font-weight:700;cursor:pointer;transition:background .2s ease,color .2s ease,transform .2s ease}
+    .reset-button:hover{background:#f4eddf;transform:translateY(-2px)}
+    .result-bottom{gap:10px;flex-wrap:wrap}
+    button:focus-visible{outline:3px solid #d1ad69;outline-offset:3px}
+    button:disabled{opacity:.6;cursor:wait;transform:none!important}
+    .gift-card{min-width:0}
+    .gift-copy{min-width:0;overflow-wrap:anywhere}
+    .gift-copy h3,.gift-copy p,.why{overflow-wrap:break-word}
+    @media(max-width:700px){
+      .actions{display:grid;grid-template-columns:1fr}
+      .reset-button{width:100%}
+      .result-bottom{display:grid;grid-template-columns:1fr}
+      .result-reset{width:100%}
+      .choice{min-height:40px}
+      .interest{min-height:78px}
+    }
+
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="brand">DEAR<span>,</span> CHRISTMAS</div>
+    <div class="season">GIFT FINDER · 2026</div>
+  </header>
+  <section class="hero">
+    <div class="light-garland" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <div class="eyebrow">A LITTLE MAGIC FOR SOMEONE SPECIAL</div>
+    <h1>마음을 담은<br>크리스마스 선물</h1>
+    <p>누구에게 어떤 마음을 전하고 싶나요?<br>몇 가지 취향을 고르면 어울리는 선물을 찾아드릴게요.</p>
+    <div class="hero-mark">✧</div>
+  </section>
+
+  <div class="gift-reveal" id="giftReveal" aria-hidden="true">
+    <div class="reveal-inner">
+      <p class="reveal-kicker">A PRESENT JUST FOR YOU</p>
+      <div class="gift-box" id="giftBox" aria-hidden="true">
+        <div class="gift-lid"><span class="bow"></span></div>
+        <div class="gift-body"><span class="gift-ribbon"></span></div>
+      </div>
+      <p class="reveal-message">당신을 위한 선물을 준비했어요</p>
+    </div>
+  </div>
+  <main>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>선물 취향 찾기</h2>
+        <span class="step">01 — 03 / PERSONALIZE</span>
+      </div>
+      <div class="progress-wrap" aria-label="질문 진행 상황">
+        <div class="progress-meta"><span>선물 취향 설정</span><strong id="progressText">0 / 3 완료</strong></div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="progressTrack">
+          <span id="progressFill"></span>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <div class="field-title"><span class="num">1</span> 누구를 위한 선물인가요?</div>
+          <div class="choices" data-group="recipient">
+            <button class="choice active" data-value="친구">친구</button>
+            <button class="choice" data-value="연인">연인</button>
+            <button class="choice" data-value="가족">가족</button>
+            <button class="choice" data-value="직장 동료">직장 동료</button>
+            <button class="choice" data-value="나 자신">나 자신</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-title"><span class="num">2</span> 선물 예산은 어느 정도인가요?</div>
+          <div class="choices" data-group="budget">
+            <button class="choice active" data-value="3만원 이하">3만원 이하</button>
+            <button class="choice" data-value="3~5만원">3~5만원</button>
+            <button class="choice" data-value="5~10만원">5~10만원</button>
+            <button class="choice" data-value="10만원 이상">10만원 이상</button>
+          </div>
+        </div>
+        <div class="field full">
+          <div class="field-title"><span class="num">3</span> 어떤 취향과 관심사를 가지고 있나요?</div>
+          <div class="interest-grid" data-group="interests">
+            <button class="interest active" data-value="감성·인테리어"><span class="emoji">🕯️</span><span>감성 · 인테리어</span></button>
+            <button class="interest" data-value="패션·뷰티"><span class="emoji">🧣</span><span>패션 · 뷰티</span></button>
+            <button class="interest" data-value="테크·디지털"><span class="emoji">🎧</span><span>테크 · 디지털</span></button>
+            <button class="interest" data-value="취미·창작"><span class="emoji">🎨</span><span>취미 · 창작</span></button>
+            <button class="interest" data-value="푸드·커피"><span class="emoji">☕</span><span>푸드 · 커피</span></button>
+            <button class="interest" data-value="휴식·힐링"><span class="emoji">🧸</span><span>휴식 · 힐링</span></button>
+            <button class="interest" data-value="운동·아웃도어"><span class="emoji">🏃</span><span>운동 · 아웃도어</span></button>
+            <button class="interest" data-value="독서·문구"><span class="emoji">📚</span><span>독서 · 문구</span></button>
+          </div>
+          <p class="hint">관심사는 여러 개 선택할 수 있어요. 가장 잘 어울리는 취향을 골라주세요.</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="recommendBtn" type="button">✨ 이 조건으로 선물 추천받기</button>
+        <button class="reset-button" id="resetBtn" type="button">처음부터 다시 선택</button>
+      </div>
+    </section>
+
+    <section class="result" id="result" aria-live="polite">
+      <div class="result-head">
+        <div class="eyebrow">YOUR CHRISTMAS GIFT EDIT</div>
+        <h2>마음을 전할 선물 3가지</h2>
+        <p id="summary"></p>
+      </div>
+      <div class="gift-grid" id="giftGrid"></div>
+      <div class="result-bottom">
+        <button class="again" id="againBtn" type="button">↻ 다른 선물 조합 보기</button>
+        <button class="reset-button result-reset" id="resultResetBtn" type="button">처음으로</button>
+      </div>
+    </section>
+  </main>
+  <footer class="foot"><strong>DEAR, CHRISTMAS</strong> · 작은 선물에 담긴 큰 마음</footer>
+</div>
+<script>
+  const state = { recipient: "친구", budget: "3만원 이하", interests: ["감성·인테리어"] };
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const touched = new Set();
+  let lastIds = [];
+  let revealTimer = null;
+  let isRevealing = false;
+  const updateProgress = () => {
+    const count = touched.size;
+    const fill = document.getElementById("progressFill");
+    const text = document.getElementById("progressText");
+    const track = document.getElementById("progressTrack");
+    fill.style.width = `${(count / 3) * 100}%`;
+    text.textContent = `${count} / 3 완료`;
+    track.setAttribute("aria-valuenow", String(count));
+  };
+
+  // Gentle snowfall: omitted for visitors who prefer reduced motion.
+  if (!reducedMotion) {
+    const snowLayer = document.getElementById("snowLayer");
+    for (let i = 0; i < 34; i++) {
+      const flake = document.createElement("span");
+      flake.className = "snowflake";
+      flake.style.left = `${Math.random() * 100}%`;
+      flake.style.animationDuration = `${9 + Math.random() * 13}s`;
+      flake.style.animationDelay = `${-Math.random() * 18}s`;
+      flake.style.opacity = `${0.25 + Math.random() * 0.6}`;
+      flake.style.setProperty("--drift", `${-35 + Math.random() * 70}px`);
+      const size = 2 + Math.random() * 3;
+      flake.style.width = `${size}px`;
+      flake.style.height = `${size}px`;
+      snowLayer.appendChild(flake);
+    }
+  }
+
+  function celebrate() {
+    if (reducedMotion) return;
+    const layer = document.getElementById("confettiLayer");
+    layer.innerHTML = "";
+    const colors = ["#b99a5c", "#762b39", "#173b31", "#e7d7ad", "#fffaf0"];
+    for (let i = 0; i < 42; i++) {
+      const piece = document.createElement("i");
+      piece.className = "confetti-piece";
+      piece.style.setProperty("--x", `${-210 + Math.random() * 420}px`);
+      piece.style.setProperty("--y", `${-100 + Math.random() * 290}px`);
+      piece.style.setProperty("--rotate", `${Math.random() * 900 - 450}deg`);
+      piece.style.setProperty("--confetti-color", colors[i % colors.length]);
+      piece.style.animationDelay = `${Math.random() * 180}ms`;
+      layer.appendChild(piece);
+    }
+    window.setTimeout(() => { layer.innerHTML = ""; }, 1900);
+  }
+  const catalog = [
+    {name:"포근한 무드 캔들 세트",emoji:"🕯️",tag:"COZY MOMENT",interest:["감성·인테리어","휴식·힐링"],price:["3만원 이하","3~5만원"],desc:"겨울 저녁을 따뜻하게 채워줄 향기와 은은한 빛을 선물해 보세요.",why:"취향을 크게 타지 않으면서도 일상에 작은 휴식을 더해줘요."},
+    {name:"겨울 데일리 머플러",emoji:"🧣",tag:"WINTER ESSENTIAL",interest:["패션·뷰티"],price:["3만원 이하","3~5만원","5~10만원"],desc:"매일의 옷차림에 포인트가 되는 부드러운 겨울 액세서리예요.",why:"실용적이면서 선물한 사람의 센스까지 자연스럽게 전할 수 있어요."},
+    {name:"무선 이어버드 케이스",emoji:"🎧",tag:"TECH & DAILY",interest:["테크·디지털"],price:["3만원 이하","3~5만원"],desc:"자주 사용하는 디지털 기기에 개성을 더하는 감각적인 아이템.",why:"작지만 사용 빈도가 높아 선물의 즐거움을 자주 느낄 수 있어요."},
+    {name:"드로잉·컬러링 키트",emoji:"🎨",tag:"MAKE SOMETHING",interest:["취미·창작","독서·문구"],price:["3만원 이하","3~5만원","5~10만원"],desc:"잠시 화면에서 벗어나 손으로 무언가를 만드는 시간을 선물해요.",why:"창작을 좋아하는 사람에게 새로운 영감과 몰입의 시간을 줘요."},
+    {name:"스페셜티 커피 드립백 박스",emoji:"☕",tag:"SLOW COFFEE",interest:["푸드·커피"],price:["3만원 이하","3~5만원"],desc:"다양한 원두의 향을 간편하게 즐길 수 있는 작은 홈카페 세트.",why:"취향을 탐색하는 재미가 있고 부담 없이 나누기에도 좋아요."},
+    {name:"포근한 홈웨어 세트",emoji:"🧸",tag:"SOFT & WARM",interest:["휴식·힐링","감성·인테리어"],price:["3~5만원","5~10만원","10만원 이상"],desc:"집에서 보내는 시간을 더 편안하게 만들어 줄 부드러운 아이템.",why:"연말의 휴식과 따뜻한 마음을 함께 전하기 좋은 선물이에요."},
+    {name:"운동 리커버리 키트",emoji:"🏃",tag:"ACTIVE LIFE",interest:["운동·아웃도어"],price:["3만원 이하","3~5만원","5~10만원"],desc:"운동 후 몸을 풀어주는 마사지 볼과 스트레칭 소품 구성.",why:"꾸준히 운동하는 사람의 루틴을 세심하게 응원할 수 있어요."},
+    {name:"북 스탠드 & 필사 노트",emoji:"📚",tag:"READ & WRITE",interest:["독서·문구","감성·인테리어"],price:["3만원 이하","3~5만원"],desc:"좋아하는 문장을 오래 곁에 둘 수 있는 책상 위 작은 선물.",why:"독서와 기록을 즐기는 사람의 일상에 자연스럽게 스며들어요."},
+    {name:"프리미엄 블루투스 스피커",emoji:"🔊",tag:"SOUND EXPERIENCE",interest:["테크·디지털","감성·인테리어"],price:["5~10만원","10만원 이상"],desc:"공간을 채우는 음악으로 집에서도 풍성한 분위기를 만들어줘요.",why:"음악과 공간의 분위기를 모두 중요하게 여기는 사람에게 잘 어울려요."},
+    {name:"커스텀 포토 북",emoji:"📷",tag:"MEMORY GIFT",interest:["취미·창작","감성·인테리어"],price:["3~5만원","5~10만원","10만원 이상"],desc:"함께한 순간을 골라 한 권의 작은 이야기로 엮어보세요.",why:"친구나 연인, 가족과의 추억을 담아 세상에 하나뿐인 선물이 돼요."},
+    {name:"티 블렌딩 기프트 박스",emoji:"🍵",tag:"A CUP OF CALM",interest:["푸드·커피","휴식·힐링"],price:["3만원 이하","3~5만원","5~10만원"],desc:"다양한 차를 천천히 맛보며 쉬어갈 수 있는 티 컬렉션.",why:"따뜻한 음료를 즐기는 사람에게 계절감과 여유를 함께 전해요."},
+    {name:"프리미엄 레더 카드 지갑",emoji:"👛",tag:"TIMELESS DETAIL",interest:["패션·뷰티"],price:["5~10만원","10만원 이상"],desc:"오래 사용할수록 멋이 더해지는 단정한 디자인의 데일리 소품.",why:"매일 손에 닿는 실용적인 아이템이라 특별한 선물로 기억돼요."}
+  ];
+
+  document.querySelectorAll('[data-group="recipient"],[data-group="budget"]').forEach(group => {
+    group.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-value]');
+      if (!btn) return;
+      group.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state[group.dataset.group] = btn.dataset.value;
+      lastIds = [];
+      touched.add(group.dataset.group);
+      updateProgress();
+    });
+  });
+  document.querySelector('[data-group="interests"]').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-value]');
+    if (!btn) return;
+    const value = btn.dataset.value;
+    if (state.interests.includes(value)) {
+      // Keep at least one interest selected so recommendations always have a basis.
+      if (state.interests.length === 1) return;
+      state.interests = state.interests.filter(v => v !== value);
+      btn.classList.remove('active');
+    } else {
+      state.interests.push(value);
+      btn.classList.add('active');
+    }
+    lastIds = [];
+    touched.add("interests");
+    updateProgress();
+  });
+
+  function chooseGifts() {
+    const scored = catalog.map((gift, index) => {
+      const interestScore = gift.interest.filter(i => state.interests.includes(i)).length;
+      const budgetScore = gift.price.includes(state.budget) ? 2 : 0;
+      const relationshipScore = state.recipient === "연인" && gift.name.includes("포토") ? 2 :
+        state.recipient === "가족" && ["홈웨어","티 블렌딩"].some(x => gift.name.includes(x)) ? 1 :
+        state.recipient === "직장 동료" && ["커피","캔들"].some(x => gift.name.includes(x)) ? 1 : 0;
+      return {gift,index,score:interestScore*4 + budgetScore + relationshipScore};
+    }).sort((a,b) => b.score-a.score || a.index-b.index);
+    let pool = scored.filter(x => x.score > 0 && !lastIds.includes(x.index));
+    if (pool.length < 3) pool = scored.filter(x => x.score > 0);
+    if (pool.length < 3) pool = scored;
+    const selected = pool.slice(0,3);
+    lastIds = selected.map(x => x.index);
+    return selected.map(x => x.gift);
+  }
+  function render() {
+    const gifts = chooseGifts();
+    const grid = document.getElementById('giftGrid');
+    grid.innerHTML = gifts.map((g,i) => `
+      <article class="gift-card">
+        <div class="gift-art"><span class="rank">PICK 0${i+1}</span><span class="big-emoji" aria-hidden="true">${g.emoji}</span></div>
+        <div class="gift-copy">
+          <div class="tag">${g.tag}</div>
+          <h3>${g.name}</h3>
+          <p>${g.desc}</p>
+          <div class="why"><b>추천 이유</b><br>${g.why}</div>
+        </div>
+      </article>`).join('');
+    document.getElementById('summary').textContent =
+      `${state.recipient}에게 · ${state.budget} · ${state.interests.join(' / ')} 취향을 바탕으로 골랐어요.`;
+    const result = document.getElementById('result');
+    result.classList.add('show');
+    celebrate();
+    result.scrollIntoView({behavior: reducedMotion ? 'auto' : 'smooth',block:'start'});
+  }
+  function revealGiftThenRender() {
+    if (isRevealing) return;
+    touched.add("recipient");
+    touched.add("budget");
+    touched.add("interests");
+    updateProgress();
+
+    const recommendButton = document.getElementById("recommendBtn");
+    recommendButton.disabled = true;
+    isRevealing = true;
+
+    const finish = () => {
+      const reveal = document.getElementById("giftReveal");
+      reveal.classList.remove("active");
+      reveal.setAttribute("aria-hidden", "true");
+      recommendButton.disabled = false;
+      isRevealing = false;
+      revealTimer = null;
+      render();
+    };
+
+    if (reducedMotion) {
+      finish();
+      return;
+    }
+
+    const reveal = document.getElementById("giftReveal");
+    reveal.classList.add("active");
+    reveal.setAttribute("aria-hidden", "false");
+    revealTimer = window.setTimeout(finish, 1550);
+  }
+
+  function resetApp() {
+    if (revealTimer !== null) {
+      window.clearTimeout(revealTimer);
+      revealTimer = null;
+    }
+    isRevealing = false;
+    const reveal = document.getElementById("giftReveal");
+    reveal.classList.remove("active");
+    reveal.setAttribute("aria-hidden", "true");
+
+    state.recipient = "친구";
+    state.budget = "3만원 이하";
+    state.interests = ["감성·인테리어"];
+    lastIds = [];
+    touched.clear();
+
+    document.querySelectorAll('[data-group="recipient"] .choice').forEach(button => {
+      button.classList.toggle("active", button.dataset.value === state.recipient);
+    });
+    document.querySelectorAll('[data-group="budget"] .choice').forEach(button => {
+      button.classList.toggle("active", button.dataset.value === state.budget);
+    });
+    document.querySelectorAll('[data-group="interests"] .interest').forEach(button => {
+      button.classList.toggle("active", state.interests.includes(button.dataset.value));
+    });
+
+    document.getElementById("result").classList.remove("show");
+    document.getElementById("giftGrid").replaceChildren();
+    document.getElementById("summary").textContent = "";
+    document.getElementById("recommendBtn").disabled = false;
+    document.getElementById("confettiLayer").replaceChildren();
+    updateProgress();
+    window.scrollTo({top: 0, behavior: reducedMotion ? "auto" : "smooth"});
+  }
+
+  document.getElementById("recommendBtn").addEventListener("click", revealGiftThenRender);
+  document.getElementById("againBtn").addEventListener("click", render);
+  document.getElementById("resetBtn").addEventListener("click", resetApp);
+  document.getElementById("resultResetBtn").addEventListener("click", resetApp);
+  updateProgress();
+</script>
+</body>
+</html>
